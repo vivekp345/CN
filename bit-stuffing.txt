@@ -1,0 +1,67 @@
+2(ii) Bit Stuffing
+
+Aim:
+
+To implement the data link layer framing method using Bit Stuffing.
+
+
+---
+
+Theory:
+
+Bit Stuffing is a framing technique used in the data link layer to ensure that frame delimiters are not confused with data bits.
+Whenever five consecutive 1’s occur in the data, a 0 is automatically inserted after them.
+At the receiver side, this extra 0 is removed to obtain the original data.
+This technique helps maintain synchronization and avoids false frame boundary detection.
+
+
+---
+
+Program:
+
+#include <stdio.h>
+#include <string.h>
+
+int main() {
+    int a[50], b[100];
+    int i, j = 0, n, count = 0;
+
+    printf("Enter frame length: ");
+    scanf("%d", &n);
+
+    printf("Enter input frame (0's & 1's only): ");
+    for (i = 0; i < n; i++)
+        scanf("%d", &a[i]);
+
+    for (i = 0; i < n; i++) {
+        b[j] = a[i];
+        if (a[i] == 1)
+            count++;
+        else
+            count = 0;
+
+        if (count == 5) {
+            j++;
+            b[j] = 0;  // Stuff a '0' after five consecutive 1's
+            count = 0;
+        }
+        j++;
+    }
+
+    printf("After stuffing, the frame is: ");
+    for (i = 0; i < j; i++)
+        printf("%d", b[i]);
+
+    printf("\n");
+    return 0;
+}
+
+
+---
+
+Expected Output:
+
+Enter frame length: 8
+Enter input frame (0's & 1's only): 11111011
+
+After stuffing, the frame is: 111110011

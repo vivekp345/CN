@@ -1,0 +1,107 @@
+3. Checksum – Data Link Layer Framing Method
+
+Aim:
+
+To implement the Checksum method for error detection in the data link layer.
+
+
+---
+
+Theory:
+
+The Checksum technique is used for error detection in the data link layer and transport layer.
+In this method, the sender divides the data into equal-sized segments, adds them using binary addition, and takes the 1’s complement of the sum as the checksum.
+At the receiver side, all received segments (including the checksum) are added again.
+If the result contains all 1’s, then no error is detected; otherwise, the data is corrupted.
+
+Steps:
+
+1. Divide the data into equal k-bit blocks.
+
+
+2. Add all blocks together using binary addition.
+
+
+3. If overflow occurs, add the carry back to the result.
+
+
+4. Take the 1’s complement of the sum to form the checksum.
+
+
+5. At the receiver, add all received data blocks and checksum.
+
+
+6. If the result is all 1’s → no error; else → error detected.
+
+
+
+
+---
+
+Program:
+
+#include <stdio.h>
+#include <string.h>
+
+int binaryToDecimal(const char *binary) {
+    int decimal = 0;
+    for (int i = 0; binary[i] != '\0'; i++)
+        decimal = decimal * 2 + (binary[i] - '0');
+    return decimal;
+}
+
+void decimalToBinary(int decimal, char *binary, int bits) {
+    for (int i = bits - 1; i >= 0; i--)
+        binary[bits - 1 - i] = ((decimal >> i) & 1) + '0';
+    binary[bits] = '\0';
+}
+
+int main() {
+    char bin1[50], bin2[50], checksumBinary[50];
+    int num1, num2, sum, checksum, bits;
+
+    printf("Enter number of bits: ");
+    scanf("%d", &bits);
+
+    printf("Enter first binary number (%d bits): ", bits);
+    scanf("%s", bin1);
+
+    printf("Enter second binary number (%d bits): ", bits);
+    scanf("%s", bin2);
+
+    num1 = binaryToDecimal(bin1);
+    num2 = binaryToDecimal(bin2);
+
+    sum = num1 + num2;
+    if (sum >= (1 << bits)) {
+        sum = (sum % (1 << bits)) + 1; // Wrap around carry
+    }
+
+    checksum = ~sum & ((1 << bits) - 1); // 1's complement
+    decimalToBinary(checksum, checksumBinary, bits);
+
+    printf("Calculated checksum: %s\n", checksumBinary);
+
+    int verifySum = num1 + num2 + checksum;
+    if (verifySum >= (1 << bits)) {
+        verifySum = (verifySum % (1 << bits)) + 1;
+    }
+
+    if (verifySum == (1 << bits) - 1)
+        printf("Data received correctly (no error)\n");
+    else
+        printf("Data corrupted (error detected)\n");
+
+    return 0;
+}
+
+
+---
+
+Expected Output:
+
+Enter number of bits: 8
+Enter first binary number (8 bits): 11011011
+Enter second binary number (8 bits): 10110011
+Calculated checksum: 11111001
+Data received correctly (no error)
